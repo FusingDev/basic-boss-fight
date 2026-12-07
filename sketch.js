@@ -13,7 +13,7 @@ const preGameSettings = {
   DMG_ROTATION_SIZE: 1.5,
   DMG_ROTATION_MAX: 20,
   BOSS_FLASH_FRAMES: 20,
-  DMG_MULTI: 1,
+  DMG_MULTI: 122,
 };
 let pgs = preGameSettings;
 
@@ -208,10 +208,10 @@ function preStartScreen() {
   fill(255);
   textStyle(BOLD);
 
-  text("Basic Boss Fight", width / 2, 70);
-  textSize(28);
+  text("Boss Collision", width / 2, 70);
+  textSize(24);
   noStroke();
-  text("A / D or Arrows: Move\n W / Space: Jump\n Jump while moving to gain speed & smash the Boss!", width / 2, 310);
+  text("A / D or Arrows: Move\n W / Space: Jump\n Jump while moving to gain speed & smash the Boss!", width / 2, 300);
   let playButtonX = width / 2;
   let playButtonY = height / 2;
   let playButtonW = pse.playButton.w;
@@ -682,8 +682,9 @@ function endingCutscene() {
       endingOnce = true;
       timeStampt = millis();
       pd.pos = createVector(0, height / 2 + 80);
+      pd.vel = createVector(0, 0)
     }
-    if (pd.pos.x >= bd.pos.x - bd.w / 2 && endBounceBoss == false) {
+    if (pd.pos.x >= bd.pos.x - bd.w / 2 && endBounceBoss == false && endingOnce ==true) {
       endBounceBoss = true;
     }
     
