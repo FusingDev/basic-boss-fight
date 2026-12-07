@@ -13,7 +13,7 @@ const preGameSettings = {
   DMG_ROTATION_SIZE: 1.5,
   DMG_ROTATION_MAX: 20,
   BOSS_FLASH_FRAMES: 20,
-  DMG_MULTI: 122,
+  DMG_MULTI: 1,
 };
 let pgs = preGameSettings;
 
