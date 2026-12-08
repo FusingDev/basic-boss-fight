@@ -211,9 +211,9 @@ function preStartScreen() {
   text("Boss Collision", width / 2, 70);
   textSize(24);
   noStroke();
-  text("A / D or Arrows: Move\n W / Space: Jump\n Jump while moving to gain speed & smash the Boss!", width / 2, 300);
+  text("A / D or Arrows: Move\n W / Space: Jump\n Jump while moving to gain speed & smash the Boss!", width / 2, height / 2);
   let playButtonX = width / 2;
-  let playButtonY = height / 2;
+  let playButtonY = 300;
   let playButtonW = pse.playButton.w;
   let playButtonH = pse.playButton.h;
 
@@ -240,9 +240,9 @@ function preStartScreen() {
   stroke(115, 138, 209);
   fill(143, 170, 255);
   strokeWeight(4);
-  rect(width / 2, height / 2, playButtonW, playButtonH, 40);
+  rect(playButtonX, playButtonY, playButtonW, playButtonH, 40);
   fill(255, 255, 255);
-  text("Play", width / 2, height / 2);
+  text("Play", playButtonX, playButtonY);
   pop();
 }
 
@@ -405,7 +405,7 @@ function physicsCalculator() {
   //movement
   let maxVelR = abs(pd.vel.x) / pgs.MAX_VELOCITY;
   if (
-    (keyIsDown("a") || keyIsDown("A") || keyIsDown("ArrowLeft")) &&
+    (keyIsDown("KeyA") || keyIsDown("ArrowLeft")) &&
     debounceBoss <= 0
   ) {
     if (pd.vel.x >= -25) {
@@ -415,7 +415,7 @@ function physicsCalculator() {
       pd.vel.x *= -1;
     }
   } else if (
-    (keyIsDown("d") || keyIsDown("D") || keyIsDown("ArrowRight")) &&
+    (keyIsDown("KeyD") || keyIsDown("ArrowRight")) &&
     debounceBoss <= 0
   ) {
     if (pd.vel.x <= 25) {
@@ -430,8 +430,7 @@ function physicsCalculator() {
     }
   }
   if (
-    (keyIsDown("w") ||
-      keyIsDown("W") ||
+    (keyIsDown("KeyW")||
       keyIsDown("Space") ||
       keyIsDown("ArrowUp")) &&
     debounceJump <= 0
@@ -714,7 +713,7 @@ function endingCutscene() {
       textSize(48);
       textStyle(BOLD);
       text("YOU WON!", width / 2, 70);
-      let ms = millis() - startTime;
+      let ms = timeStampt - startTime;
       let secs = floor(ms / 1000) % 60;
       let mins = floor(ms / 1000 / 60);
       textSize(26);
