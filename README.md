@@ -1,4 +1,4 @@
-**playable at fusing.dev**
+**playable at: fusing.dev**
 
 hold w / space / up arrow: jump 
 a/ left arrow : move left 
