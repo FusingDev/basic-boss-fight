@@ -683,6 +683,7 @@ function endingCutscene() {
       timeStampt = millis();
       pd.pos = createVector(0, height / 2 + 80);
       pd.vel = createVector(0, 0)
+      bd.pos = createVector(width / 2, height / 2);
     }
     if (pd.pos.x >= bd.pos.x - bd.w / 2 && endBounceBoss == false && endingOnce ==true) {
       endBounceBoss = true;
@@ -698,7 +699,7 @@ function endingCutscene() {
       pd.pos.x += 10;
     }
     pd.pos.y -= 3;
-    bd.pos = createVector(width / 2, height / 2);
+    
     translate(width / 2, height / 2);
     fill(255);
     if (endBounceBoss == true && millis() - timeStampt < 2200) {
@@ -721,13 +722,13 @@ function endingCutscene() {
       fill(255, 255, 0);
       textSize(38);
 
-      if (millis() - startTime < timeForStar && noDamageTaken == true) {
+      if (timeStampt - startTime < timeForStar && noDamageTaken == true) {
         textSize(48);
         fill(255, 215, 0);
         text("★★★", width / 1.25, 170);
         textSize(36);
         text("Perfect!", width / 1.25, 130);
-      } else if (millis() - startTime < timeForStar || noDamageTaken == true) {
+      } else if (timeStampt - startTime < timeForStar || noDamageTaken == true) {
         textSize(24);
         if (!noDamageTaken) {
           text("Try not taking any damage.", width / 1.25, 130);
