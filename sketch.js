@@ -3,6 +3,12 @@ let dungeonBG;
 let bossHitSound;
 let playerJumpSound;
 
+let mobileInput = {
+  left: false,
+  right: false,
+  jump: false,
+};
+
 const preGameSettings = {
   MAX_HP: 100,
   MAX_VELOCITY: 75,
@@ -62,7 +68,7 @@ let debounceTakeDamage = 0;
 
 let debounceBossFlash = 0;
 
-let takeDamageDuration = 180 //frames
+let takeDamageDuration = 180; //frames
 //--------
 let bossBarColor = null;
 
@@ -80,8 +86,85 @@ let bossAttackProperties = {
 let bap = bossAttackProperties;
 let graceBoss = 0;
 
+function setupMobileControls() {
+  const container = document.getElementById("mobile-controls");
+  if (!container) return;
+  const btnLeft = document.getElementById("btn-left");
+  const btnRight = document.getElementById("btn-right");
+  const btnJump = document.getElementById("btn-jump");
+  let audioUnlocked = false;
+
+  function unlockAudioOnce() {
+    if (audioUnlocked) return;
+    [bossHitSound, playerJumpSound].forEach((snd) => {
+      if (snd && snd.elt) {
+        snd.elt.muted = true;
+        snd.elt
+          .play()
+          .then(() => {
+            snd.elt.pause();
+            snd.elt.currentTime = 0;
+            snd.elt.muted = false;
+          })
+          .catch(() => {
+            snd.elt.muted = false;
+          });
+      }
+    });
+    audioUnlocked = true;
+  }
+
+  function syncTouches(e) {
+    e.preventDefault();
+    unlockAudioOnce();
+    let left = false;
+    let right = false;
+    let jump = false;
+    for (let i = 0; i < e.touches.length; i++) {
+      const t = e.touches[i];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const btn = el ? el.closest("button") : null;
+      if (!btn) continue;
+      if (btn.id === "btn-left") left = true;
+      if (btn.id === "btn-right") right = true;
+      if (btn.id === "btn-jump") jump = true;
+    }
+    if (jump && gameState === "end") {
+      window.location.reload();
+      return;
+    }
+    mobileInput.left = left;
+    mobileInput.right = right;
+    mobileInput.jump = jump;
+    btnLeft.classList.toggle("active", left);
+    btnRight.classList.toggle("active", right);
+    btnJump.classList.toggle("active", jump);
+  }
+
+  container.addEventListener("touchstart", syncTouches, { passive: false });
+  container.addEventListener("touchmove", syncTouches, { passive: false });
+  container.addEventListener("touchend", syncTouches, { passive: false });
+  container.addEventListener("touchcancel", syncTouches, { passive: false });
+
+  [
+    [btnLeft, "left"],
+    [btnRight, "right"],
+    [btnJump, "jump"],
+  ].forEach(([btn, key]) => {
+    const setMouse = (state) => () => {
+      mobileInput[key] = state;
+      btn.classList.toggle("active", state);
+      if (state && gameState === "end") window.location.reload();
+    };
+    btn.addEventListener("mousedown", setMouse(true));
+    btn.addEventListener("mouseup", setMouse(false));
+    btn.addEventListener("mouseleave", setMouse(false));
+  });
+}
+
 function renderBossAttacks() {
   let bossHpRatio = bd.hp / bd.maxHp;
+
   if (bd.attack == "Charge Attack") {
     if (5 + bap.Charge.grace * bossHpRatio > graceBoss) {
       bd.chargeSide = pd.pos.x < bd.pos.x ? -1 : 1;
@@ -130,6 +213,11 @@ function bossAttackChooser() {
     return;
   }
   bd.sinceAttack = 0;
+  if (bossHpRatio < 0.5) {
+    bd.speed = 10 + (1 - bossHpRatio) * 5;
+  } else {
+    bd.speed = 10;
+  }
   let randomAttack = random(possibleBossAttacks);
   if (bd.attack == null) {
     bd.attack = randomAttack;
@@ -211,7 +299,11 @@ function preStartScreen() {
   text("Boss Collision", width / 2, 70);
   textSize(24);
   noStroke();
-  text("A / D or Arrows: Move\n W / Space: Jump\n Jump while moving to gain speed & smash the Boss!", width / 2, height / 2);
+  text(
+    "Hold A / D or Arrows: Move\n Hold W / Space: Jump\n Jump while moving to gain speed & smash the Boss!",
+    width / 2,
+    height / 2
+  );
   let playButtonX = width / 2;
   let playButtonY = 300;
   let playButtonW = pse.playButton.w;
@@ -352,7 +444,7 @@ function physicsCalculator() {
       //console.log("take damage");
       pd.hp -= 10;
       noDamageTaken = false;
-      debounceTakeDamage = takeDamageDuration
+      debounceTakeDamage = takeDamageDuration;
       pd.hp = constrain(pd.hp, 0, 100);
       bd.hitPlayer = true;
       pd.vel.x = abs(pd.vel.x / 2) * pushDirX * 10;
@@ -405,7 +497,7 @@ function physicsCalculator() {
   //movement
   let maxVelR = abs(pd.vel.x) / pgs.MAX_VELOCITY;
   if (
-    (keyIsDown("KeyA") || keyIsDown("ArrowLeft")) &&
+    (keyIsDown("KeyA") || keyIsDown("ArrowLeft") || mobileInput.left) &&
     debounceBoss <= 0
   ) {
     if (pd.vel.x >= -25) {
@@ -415,7 +507,7 @@ function physicsCalculator() {
       pd.vel.x *= -1;
     }
   } else if (
-    (keyIsDown("KeyD") || keyIsDown("ArrowRight")) &&
+    (keyIsDown("KeyD") || keyIsDown("ArrowRight") || mobileInput.right) &&
     debounceBoss <= 0
   ) {
     if (pd.vel.x <= 25) {
@@ -430,9 +522,10 @@ function physicsCalculator() {
     }
   }
   if (
-    (keyIsDown("KeyW")||
+    (keyIsDown("KeyW") ||
       keyIsDown("Space") ||
-      keyIsDown("ArrowUp")) &&
+      keyIsDown("ArrowUp") ||
+      mobileInput.jump) &&
     debounceJump <= 0
   ) {
     if (pd.airborne == false) {
@@ -452,8 +545,9 @@ function physicsCalculator() {
 }
 
 //------------
-function keyPressed() {
-  if (gameState === "end" && (key === "r" || key === "R")) {
+let rememberGameState = null;
+function keyPressed(keys) {
+  if (gameState === "end" && keys.code == "KeyR") {
     window.location.reload();
   }
 }
@@ -547,14 +641,14 @@ function renderCharacter() {
   fill(velColor);
   circle(pd.pos.x, pd.pos.y, pgs.CHARACTER_SIZE / 1.5);
   pop();
-  
-  push()
-  if (debounceTakeDamage > 0){
-    let timePassedR = constrain(debounceTakeDamage/takeDamageDuration,0,1)
-    fill(255,0,0,100*timePassedR)
-    rect(0,0,width*2,height*2)
+
+  push();
+  if (debounceTakeDamage > 0) {
+    let timePassedR = constrain(debounceTakeDamage / takeDamageDuration, 0, 1);
+    fill(255, 0, 0, 100 * timePassedR);
+    rect(0, 0, width * 2, height * 2);
   }
-  pop()
+  pop();
 }
 
 function renderBoss() {
@@ -645,7 +739,7 @@ async function setup() {
   bossHitSound = createAudio("hitBoss.wav");
   playerJumpSound = createAudio("jumpBall.wav");
   bossHitSound.elt.preservesPitch = false;
-
+  setupMobileControls()
   rectMode(CENTER);
   imageMode(CENTER);
   textAlign(CENTER, CENTER);
@@ -681,13 +775,17 @@ function endingCutscene() {
       endingOnce = true;
       timeStampt = millis();
       pd.pos = createVector(0, height / 2 + 80);
-      pd.vel = createVector(0, 0)
+      pd.vel = createVector(0, 0);
       bd.pos = createVector(width / 2, height / 2);
     }
-    if (pd.pos.x >= bd.pos.x - bd.w / 2 && endBounceBoss == false && endingOnce ==true) {
+    if (
+      pd.pos.x >= bd.pos.x - bd.w / 2 &&
+      endBounceBoss == false &&
+      endingOnce == true
+    ) {
       endBounceBoss = true;
     }
-    
+
     push();
     fill(255);
     noStroke();
@@ -698,7 +796,7 @@ function endingCutscene() {
       pd.pos.x += 10;
     }
     pd.pos.y -= 3;
-    
+
     translate(width / 2, height / 2);
     fill(255);
     if (endBounceBoss == true && millis() - timeStampt < 2200) {
@@ -727,7 +825,10 @@ function endingCutscene() {
         text("★★★", width / 1.25, 170);
         textSize(36);
         text("Perfect!", width / 1.25, 130);
-      } else if (timeStampt - startTime < timeForStar || noDamageTaken == true) {
+      } else if (
+        timeStampt - startTime < timeForStar ||
+        noDamageTaken == true
+      ) {
         textSize(24);
         if (!noDamageTaken) {
           text("Try not taking any damage.", width / 1.25, 130);
@@ -760,7 +861,7 @@ function draw() {
     debounceDust--;
     debounceBossFlash--;
     debounceJump--;
-    debounceTakeDamage--
+    debounceTakeDamage--;
     physicsCalculator();
 
     renderPlatform();
