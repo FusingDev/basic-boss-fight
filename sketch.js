@@ -740,6 +740,7 @@ async function setup() {
   playerJumpSound = createAudio("jumpBall.wav");
   bossHitSound.elt.preservesPitch = false;
   setupMobileControls()
+  pixelDensity(min(displayDensity(),1.5))
   rectMode(CENTER);
   imageMode(CENTER);
   textAlign(CENTER, CENTER);
